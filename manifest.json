@@ -1,0 +1,19 @@
+{
+  "name": "ポケット麹 観察ノート",
+  "short_name": "ポケット麹",
+  "description": "麹づくりの毎日を、写真とひとことで残していく観察ノート。仕込みごとにまとめ、経過時間つきで記録し、できあがりを1枚の画像に書き出せる。データは端末の中だけ。",
+  "lang": "ja",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4efe4",
+  "theme_color": "#004C64",
+  "categories": ["food", "lifestyle", "productivity"],
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#004C64">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ポケット麹">
+<title>ポケット麹 観察ノート</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#f4efe4; --card:#fffdf8; --ink:#2c2a24; --sub:#7a7367;
+  --line:#e6dfce; --accent:#00857a; --accent2:#004C64; --peach:#FFA47C;
+  --danger:#c0492f; --shadow:0 2px 10px rgba(60,50,30,.08);
+  --radius:16px; --safe-b:env(safe-area-inset-bottom,0px);
+}
+html[data-theme="dark"]{
+  --bg:#171b1d; --card:#20262a; --ink:#eae6dc; --sub:#9aa2a6;
+  --line:#2f383d; --accent:#39b3a6; --accent2:#4E9FB4; --peach:#f0a074;
+  --danger:#e0765c; --shadow:0 2px 12px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans",Meiryo,system-ui,sans-serif;
+  background:var(--bg); color:var(--ink); line-height:1.6;
+  -webkit-font-smoothing:antialiased; overscroll-behavior-y:none;
+}
+img{display:block}
+button{font-family:inherit; cursor:pointer}
+input,textarea,select{font-family:inherit; font-size:16px}
+
+/* ===== ヘッダ ===== */
+.topbar{
+  position:sticky; top:0; z-index:20; background:var(--bg);
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 8px;
+  display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--line);
+}
+.topbar .logo{width:30px; height:30px; image-rendering:pixelated}
+.topbar h1{font-size:17px; margin:0; font-weight:800; letter-spacing:.02em; flex:1}
+.topbar .backbtn{
+  background:none; border:none; color:var(--accent2); font-size:16px; font-weight:700;
+  padding:6px 4px; margin-left:-4px; display:flex; align-items:center; gap:2px;
+}
+.iconbtn{
+  background:var(--card); border:1px solid var(--line); border-radius:12px;
+  width:38px; height:38px; font-size:18px; color:var(--ink); display:grid; place-items:center;
+}
+.wrap{max-width:640px; margin:0 auto; padding:14px 16px calc(120px + var(--safe-b));}
+
+/* ===== ボタン ===== */
+.btn{
+  border:none; border-radius:14px; padding:13px 18px; font-size:15px; font-weight:800;
+  background:var(--accent); color:#fff; box-shadow:var(--shadow);
+}
+.btn.block{width:100%}
+.btn.ghost{background:var(--card); color:var(--ink); border:1px solid var(--line); box-shadow:none}
+.btn.danger{background:none; color:var(--danger); border:1px solid var(--line); box-shadow:none}
+.btn:active{transform:translateY(1px)}
+.btn.sm{padding:9px 14px; font-size:13px; border-radius:11px}
+
+/* ===== 仕込みカード（ホーム） ===== */
+.batch{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  overflow:hidden; box-shadow:var(--shadow); margin-bottom:14px; display:flex; text-align:left;
+  width:100%; padding:0; color:inherit;
+}
+.batch .cover{width:104px; min-height:104px; background:var(--line) center/cover no-repeat; flex:none; position:relative}
+.batch .cover .nophoto{width:100%; height:100%; display:grid; place-items:center}
+.batch .cover .nophoto img{width:56px; image-rendering:pixelated; opacity:.9}
+.batch .body{padding:12px 14px; flex:1; min-width:0}
+.batch .kname{font-weight:800; font-size:16px; margin:0 0 2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.batch .meta{font-size:12.5px; color:var(--sub); margin:0}
+.batch .row{display:flex; align-items:center; gap:8px; margin-top:8px; flex-wrap:wrap}
+.chip{
+  display:inline-flex; align-items:center; gap:4px; font-size:11.5px; font-weight:700;
+  background:rgba(0,133,122,.12); color:var(--accent); padding:3px 9px; border-radius:999px;
+}
+.chip.done{background:rgba(0,76,100,.12); color:var(--accent2)}
+.chip.peach{background:rgba(255,164,124,.22); color:#b5622e}
+html[data-theme="dark"] .chip.peach{color:var(--peach)}
+.elapsed{font-size:12.5px; color:var(--sub); font-weight:700}
+
+/* ===== 仕込み詳細ヘッダ ===== */
+.bhead{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  padding:16px; box-shadow:var(--shadow); margin-bottom:16px;
+}
+.bhead h2{margin:0 0 4px; font-size:20px; font-weight:800}
+.bhead .sub{color:var(--sub); font-size:13px; margin:0}
+.bhead .big{font-size:26px; font-weight:800; color:var(--accent); margin:10px 0 0; letter-spacing:.02em}
+.bhead .big small{font-size:13px; color:var(--sub); font-weight:700; margin-left:4px}
+.bhead .acts{display:flex; gap:8px; margin-top:14px; flex-wrap:wrap}
+
+/* ===== タイムライン ===== */
+.tl-head{display:flex; align-items:center; justify-content:space-between; margin:4px 2px 10px}
+.tl-head h3{margin:0; font-size:15px; font-weight:800}
+.tl-head .sortbtn{background:none; border:none; color:var(--accent2); font-size:13px; font-weight:700}
+.entry{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); margin-bottom:14px; overflow:hidden;
+}
+.entry .ehead{display:flex; align-items:center; gap:8px; padding:12px 14px 8px}
+.entry .ehead .t{font-weight:800; font-size:14px}
+.entry .ehead .el{font-size:12px; color:var(--sub); font-weight:700}
+.entry .ehead .sp{flex:1}
+.entry .ehead .edit{background:none; border:none; color:var(--sub); font-size:17px; padding:2px 4px}
+.entry .photos{display:grid; gap:3px; padding:0 3px}
+.entry .photos.n1{grid-template-columns:1fr}
+.entry .photos.n2{grid-template-columns:1fr 1fr}
+.entry .photos.n3,.entry .photos.n4{grid-template-columns:1fr 1fr}
+.entry .photos img{width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:8px; background:var(--line)}
+.entry .photos.n1 img{aspect-ratio:4/3}
+.entry .note{padding:10px 14px 14px; font-size:14.5px; white-space:pre-wrap; word-break:break-word}
+.entry .stages{padding:0 14px; margin-top:-2px}
+.entry .stages .chip{margin-right:6px}
+
+/* ===== 空状態 ===== */
+.empty{text-align:center; padding:40px 20px 20px}
+.empty img{width:112px; image-rendering:pixelated; margin:0 auto 14px}
+.empty .msg{color:var(--sub); font-size:14px; margin-bottom:20px}
+
+/* ===== FAB ===== */
+.fab{
+  position:fixed; right:18px; bottom:calc(20px + var(--safe-b)); z-index:15;
+  background:var(--accent); color:#fff; border:none; border-radius:999px;
+  padding:15px 22px; font-size:15px; font-weight:800; box-shadow:0 6px 20px rgba(0,90,80,.35);
+  display:flex; align-items:center; gap:7px;
+}
+.fab:active{transform:translateY(1px)}
+
+/* ===== モーダル / シート ===== */
+.mask{
+  position:fixed; inset:0; z-index:40; background:rgba(20,16,10,.45);
+  display:none; align-items:flex-end; justify-content:center;
+}
+.mask.on{display:flex}
+.sheet{
+  background:var(--bg); width:100%; max-width:640px; max-height:92vh; overflow:auto;
+  border-radius:20px 20px 0 0; padding:8px 18px calc(24px + var(--safe-b));
+  animation:up .22s ease;
+}
+@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:translateY(0);opacity:1}}
+.sheet .grip{width:40px; height:4px; background:var(--line); border-radius:2px; margin:8px auto 12px}
+.sheet h3{margin:2px 0 16px; font-size:18px; font-weight:800}
+.field{margin-bottom:16px}
+.field label{display:block; font-size:13px; font-weight:800; color:var(--sub); margin-bottom:7px}
+.field input[type=text],.field input[type=datetime-local],.field textarea,.field select{
+  width:100%; border:1px solid var(--line); border-radius:12px; padding:12px 14px;
+  background:var(--card); color:var(--ink);
+}
+.field textarea{min-height:88px; resize:vertical}
+.stagepick{display:flex; flex-wrap:wrap; gap:8px}
+.stagepick button{
+  border:1px solid var(--line); background:var(--card); color:var(--ink);
+  border-radius:999px; padding:8px 14px; font-size:13px; font-weight:700;
+}
+.stagepick button.on{background:var(--accent); color:#fff; border-color:var(--accent)}
+.photopick{display:flex; flex-wrap:wrap; gap:8px}
+.photopick .thumb{position:relative; width:74px; height:74px; border-radius:10px; overflow:hidden; background:var(--line)}
+.photopick .thumb img{width:100%; height:100%; object-fit:cover}
+.photopick .thumb .x{
+  position:absolute; top:2px; right:2px; width:20px; height:20px; border-radius:50%;
+  background:rgba(0,0,0,.6); color:#fff; border:none; font-size:12px; line-height:20px; padding:0;
+}
+.photopick .add{
+  width:74px; height:74px; border-radius:10px; border:2px dashed var(--line);
+  background:var(--card); color:var(--sub); font-size:26px; display:grid; place-items:center;
+}
+.sheet .foot{display:flex; gap:10px; margin-top:8px}
+.sheet .foot .btn{flex:1}
+
+/* ===== はじめの画面 ===== */
+.intro{position:fixed; inset:0; z-index:60; background:var(--bg); display:none; overflow:auto}
+.intro.on{display:block}
+.intro .in{max-width:520px; margin:0 auto; padding:calc(env(safe-area-inset-top,0px) + 40px) 26px 40px; text-align:center}
+.intro img.hero{width:120px; image-rendering:pixelated; margin:0 auto 8px}
+.intro h2{font-size:22px; margin:6px 0 4px; font-weight:800}
+.intro .lead{color:var(--sub); font-size:14px; margin:0 0 22px}
+.intro .pts{text-align:left; margin:0 0 26px}
+.intro .pt{display:flex; gap:12px; align-items:flex-start; margin-bottom:16px}
+.intro .pt .e{font-size:22px; flex:none; width:30px; text-align:center}
+.intro .pt b{display:block; font-size:15px}
+.intro .pt span{font-size:13px; color:var(--sub)}
+.intro .by{font-size:12.5px; color:var(--sub); margin:22px 0 0}
+.intro .by a{color:var(--accent2); font-weight:700}
+
+/* ===== 設定 ===== */
+.setgrp{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; margin-bottom:16px; box-shadow:var(--shadow)}
+.setrow{display:flex; align-items:center; gap:12px; padding:14px 16px; border-bottom:1px solid var(--line); width:100%; background:none; border-left:none; border-right:none; border-top:none; color:inherit; text-align:left; font-size:15px}
+.setrow:last-child{border-bottom:none}
+.setrow .e{font-size:18px}
+.setrow .sp{flex:1}
+.setrow small{color:var(--sub); font-size:12px; display:block; margin-top:1px}
+.seg{display:flex; border:1px solid var(--line); border-radius:10px; overflow:hidden}
+.seg button{border:none; background:var(--card); color:var(--sub); padding:7px 12px; font-size:13px; font-weight:700}
+.seg button.on{background:var(--accent); color:#fff}
+.note-s{font-size:12px; color:var(--sub); text-align:center; padding:0 8px 8px}
+
+.toast{position:fixed; left:50%; bottom:calc(90px + var(--safe-b)); transform:translateX(-50%); background:var(--accent2); color:#fff; padding:11px 20px; border-radius:999px; font-size:14px; font-weight:700; z-index:80; box-shadow:0 6px 20px rgba(0,0,0,.25); opacity:0; pointer-events:none; transition:opacity .2s, transform .2s}
+.toast.on{opacity:1; transform:translateX(-50%) translateY(-4px)}
+.hidden{display:none !important}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <img class="logo" id="topLogo" alt="">
+  <button class="backbtn hidden" id="backBtn">‹ もどる</button>
+  <h1 id="title">ポケット麹 観察ノート</h1>
+  <button class="iconbtn" id="settingsBtn" aria-label="設定">⚙︎</button>
+</div>
+
+<div class="wrap" id="app"></div>
+
+<button class="fab hidden" id="fab">＋ 記録する</button>
+
+<!-- モーダル -->
+<div class="mask" id="mask"><div class="sheet" id="sheet"></div></div>
+
+<!-- はじめの画面 -->
+<div class="intro" id="intro">
+  <div class="in">
+    <img class="hero" id="introHero" alt="">
+    <h2>ポケット麹 観察ノート</h2>
+    <p class="lead">麹づくりの毎日を、写真とひとことで残していくノートです。</p>
+    <div class="pts">
+      <div class="pt"><div class="e">🌾</div><div><b>仕込みごとにまとめる</b><span>米麹・麦麹…ひと仕込みずつノートを作れます。</span></div></div>
+      <div class="pt"><div class="e">📷</div><div><b>写真でようすを記録</b><span>手入れ・盛り・出麹。撮った瞬間の経過時間も一緒に残ります。</span></div></div>
+      <div class="pt"><div class="e">🖼️</div><div><b>まとめて1枚に書き出し</b><span>できあがりの記録を画像にして、そのままシェアできます。</span></div></div>
+      <div class="pt"><div class="e">🔒</div><div><b>データは端末の中だけ</b><span>写真もメモもこのスマホに保存。外に送られません。</span></div></div>
+    </div>
+    <button class="btn block" id="introStart">はじめる</button>
+    <p class="by">作: <a href="https://www.instagram.com/nakaji_minami/" target="_blank" rel="noopener">なかじ｜麹の学校</a> ／ テスト版です</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================================
+   ポケット麹 観察ノート — 素のHTML/JS・端末内保存（IndexedDB）
+   参考: Shiogram / Kojigraph と同じ流儀
+   ========================================================================= */
+
+/* ---------- コージー君（Shiogram と同一のドット絵） ---------- */
+const KOJI_C = { T:"#00B8A7", D:"#004C64", M:"#008478", P:"#FFA47C", W:"#FFFFFF" };
+const KOJI_INK_DARK = "#4E9FB4";
+const KOJI_MAP = [
+  "................................","..............DDDD..............",
+  ".............DTTTTD.............",".............DTTTTD.............",
+  "......DDD....DDTMDD......DD.....",".....DTTTD.....DD.......DTTD....",
+  ".....DTMDD..DDDDDDDDD...DTTD....","......DDD.DDTTTTTTTTTDD.DDMD....",
+  "........DDTTTTTTTTTTTTTDD.......",".......DDTTTTTTTTTTTTTTTD.......",
+  "......DTTTTTTTTTTTTTTTTTTD......",".....DDTTTTTTTTTTTTTTTTTTDD.....",
+  ".....DTTTTDDTTTTTTTTTDDTTTD.....",".....DTTTDWDDTTTTTTTDWDDTTTD....",
+  "....DTTTTDDDDTTTTTTTDDDDTTTD....","....DTTTTDDDDTTTTTTTDDDDTTTD....",
+  "....DTTTTDDDDTTTTTTTDDDDTTTD....","....DTTTTTDDTTTTTTTTTDDTTTTD....",
+  "....DTTPPPTTTTTTTTTTTTPPPTTD....",".....DTPPPTTTTTTTTTTTTPPPTTDDD..",
+  "...DDDTTTTTTTTTTTTTTTTTTTTD..D..","...D..DTTTTTTTTTTTTTTTTTTTD.DTD.",
+  "..DDD..DTTTTTTTTTTTTTTTTTD.DTTTD",".DTTTD..DTTTTTTTTTTTTTTTD..DTMTD",
+  ".DTTMD...DDDDDDDDDDDDDDD....DDD.","..DDDD........DTTTD.............",
+  "..............DTTTD.............","..............DTTMD.............",
+  "..............DTTMD.............","..............DDDDD.............",
+  "................................","................................",
+];
+function kojiOutside(g,w,h){
+  const out=Array.from({length:h},()=>Array(w).fill(false)),st=[];
+  for(let x=0;x<w;x++){st.push([x,0],[x,h-1]);}
+  for(let y=0;y<h;y++){st.push([0,y],[w-1,y]);}
+  while(st.length){const[x,y]=st.pop();
+    if(x<0||y<0||x>=w||y>=h||out[y][x])continue;
+    if(g[y][x]!==".")continue; out[y][x]=true;
+    st.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);}
+  return out;
+}
+function kojiIsDark(){
+  const t=document.documentElement.dataset.theme;
+  if(t==="dark")return true; if(t==="light")return false;
+  return !!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);
+}
+function kojiPNG(scale){
+  const w=32,h=32,g=Array.from({length:h},()=>Array(w).fill("."));
+  for(let y=0;y<KOJI_MAP.length;y++)for(let x=0;x<32;x++)g[y][x]=KOJI_MAP[y][x];
+  const out=kojiOutside(g,w,h), ink=kojiIsDark()?KOJI_INK_DARK:KOJI_C.D;
+  const cv=document.createElement("canvas"); cv.width=w*scale; cv.height=h*scale;
+  const ctx=cv.getContext("2d"); ctx.imageSmoothingEnabled=false;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const ch=g[y][x]; let col=null;
+    if(ch===".")col=null;
+    else if(ch==="D"){
+      const edge=[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>{
+        const yy=y+dy,xx=x+dx; return yy<0||xx<0||yy>=h||xx>=w||out[yy][xx];});
+      col=edge?ink:KOJI_C.D;
+    } else col=KOJI_C[ch];
+    if(col){ctx.fillStyle=col; ctx.fillRect(x*scale,y*scale,scale,scale);}
+  }
+  return cv.toDataURL("image/png");
+}
+let CHAR_IMG=kojiPNG(8);
+function refreshChar(){ CHAR_IMG=kojiPNG(8);
+  document.getElementById("topLogo").src=CHAR_IMG;
+  document.getElementById("introHero").src=CHAR_IMG;
+  document.querySelectorAll(".char-img").forEach(i=>i.src=CHAR_IMG);
+}
+
+/* ---------- ちいさな道具 ---------- */
+const $=s=>document.querySelector(s);
+const el=(t,c,txt)=>{const e=document.createElement(t); if(c)e.className=c; if(txt!=null)e.textContent=txt; return e;};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const STAGES=["仕込み","一晩後","手入れ","盛り","出麹","できあがり"];
+const KINDS=["米麹","麦麹","豆麹","玄米麹","その他"];
+
+function toast(msg){
+  const t=$("#toast"); t.textContent=msg; t.classList.add("on");
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("on"),1700);
+}
+function fmtDate(ts){
+  const d=new Date(ts);
+  return `${d.getMonth()+1}月${d.getDate()}日 ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+}
+function fmtElapsed(fromTs, atTs){
+  let m=Math.floor((atTs-fromTs)/60000);
+  if(m<0) return "仕込み前";
+  if(m<60) return `${m}分後`;
+  const h=Math.floor(m/60);
+  if(h<48) return `${h}時間${m%60?`${m%60}分`:""}後`;
+  const d=Math.floor(h/24);
+  return `${d}日${h%24?`${h%24}時間`:""}後`;
+}
+function localDatetimeValue(ts){
+  const d=new Date(ts - new Date().getTimezoneOffset()*60000);
+  return d.toISOString().slice(0,16);
+}
+
+/* ---------- IndexedDB ---------- */
+let db;
+function openDB(){
+  return new Promise((res,rej)=>{
+    const r=indexedDB.open("pocket_koji_db",1);
+    r.onupgradeneeded=e=>{
+      const d=e.target.result;
+      if(!d.objectStoreNames.contains("batches")) d.createObjectStore("batches",{keyPath:"id"});
+      if(!d.objectStoreNames.contains("entries")){
+        const s=d.createObjectStore("entries",{keyPath:"id"});
+        s.createIndex("byBatch","batchId",{unique:false});
+      }
+    };
+    r.onsuccess=e=>{db=e.target.result; res();};
+    r.onerror=e=>rej(e.target.error);
+  });
+}
+function tx(store,mode){ return db.transaction(store,mode).objectStore(store); }
+function put(store,val){ return new Promise((res,rej)=>{const r=tx(store,"readwrite").put(val); r.onsuccess=()=>res(val); r.onerror=()=>rej(r.error);}); }
+function del(store,key){ return new Promise((res,rej)=>{const r=tx(store,"readwrite").delete(key); r.onsuccess=()=>res(); r.onerror=()=>rej(r.error);}); }
+function getAll(store){ return new Promise((res,rej)=>{const r=tx(store,"readonly").getAll(); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);}); }
+function getOne(store,key){ return new Promise((res,rej)=>{const r=tx(store,"readonly").get(key); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);}); }
+function entriesOf(batchId){
+  return new Promise((res,rej)=>{
+    const out=[], idx=tx("entries","readonly").index("byBatch");
+    const r=idx.openCursor(IDBKeyRange.only(batchId));
+    r.onsuccess=e=>{const c=e.target.result; if(c){out.push(c.value); c.continue();} else res(out);};
+    r.onerror=()=>rej(r.error);
+  });
+}
+
+/* ---------- 画像の縮小 ---------- */
+function resizePhoto(file, max=1600){
+  return new Promise((res,rej)=>{
+    const img=new Image(), url=URL.createObjectURL(file);
+    img.onload=()=>{
+      let {width:w,height:h}=img;
+      const sc=Math.min(1, max/Math.max(w,h));
+      w=Math.round(w*sc); h=Math.round(h*sc);
+      const cv=document.createElement("canvas"); cv.width=w; cv.height=h;
+      cv.getContext("2d").drawImage(img,0,0,w,h);
+      URL.revokeObjectURL(url);
+      cv.toBlob(b=>b?res(b):rej(new Error("blob失敗")),"image/jpeg",0.82);
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url); rej(new Error("画像を読めませんでした"));};
+    img.src=url;
+  });
+}
+
+/* ---------- オブジェクトURL管理（画面切替で破棄） ---------- */
+let objURLs=[];
+function blobURL(b){ const u=URL.createObjectURL(b); objURLs.push(u); return u; }
+function clearURLs(){ objURLs.forEach(u=>URL.revokeObjectURL(u)); objURLs=[]; }
+
+/* =========================================================================
+   画面
+   ========================================================================= */
+let view={name:"home", batchId:null, sortDesc:true};
+
+async function render(){
+  clearURLs();
+  const app=$("#app");
+  if(view.name==="home") return renderHome(app);
+  if(view.name==="batch") return renderBatch(app);
+  if(view.name==="settings") return renderSettings(app);
+}
+
+/* ----- ホーム：仕込み一覧 ----- */
+async function renderHome(app){
+  setTopbar({title:"ポケット麹 観察ノート", back:false, fab:false, settings:true});
+  app.innerHTML="";
+  const batches=(await getAll("batches")).sort((a,b)=>b.startAt-a.startAt);
+
+  const newBtn=el("button","btn block","＋ 新しく仕込む");
+  newBtn.style.marginBottom="18px";
+  newBtn.onclick=()=>openBatchSheet();
+  app.appendChild(newBtn);
+
+  if(!batches.length){
+    app.appendChild(emptyState("まだ記録がありません。","はじめての仕込みを作ってみましょう。"));
+    return;
+  }
+
+  for(const b of batches){
+    const es=await entriesOf(b.id);
+    es.sort((x,y)=>y.at-x.at);
+    const latest=es[0];
+    const card=el("button","batch");
+    const cover=el("div","cover");
+    const coverPhoto=latest&&latest.photos&&latest.photos[0];
+    if(coverPhoto){ cover.style.backgroundImage=`url(${blobURL(coverPhoto)})`; }
+    else { cover.innerHTML=`<div class="nophoto"><img class="char-img" src="${CHAR_IMG}" alt=""></div>`; }
+    const body=el("div","body");
+    body.appendChild(el("p","kname",b.name||"名称未設定"));
+    body.appendChild(el("p","meta",`${b.kind||"麹"} ・ ${fmtDate(b.startAt)}仕込み`));
+    const row=el("div","row");
+    row.appendChild(el("span","chip",`📷 ${es.length}`));
+    if(b.done){ const c=el("span","chip done","✓ できあがり"); row.appendChild(c); }
+    else { row.appendChild(el("span","elapsed", latest?`最終 ${fmtElapsed(b.startAt,latest.at)}`:"記録なし")); }
+    body.appendChild(row);
+    card.appendChild(cover); card.appendChild(body);
+    card.onclick=()=>{ view={name:"batch", batchId:b.id, sortDesc:true}; render(); };
+    app.appendChild(card);
+  }
+}
+
+/* ----- 仕込み詳細 ----- */
+async function renderBatch(app){
+  const b=await getOne("batches",view.batchId);
+  if(!b){ view={name:"home"}; return render(); }
+  setTopbar({title:b.name||"仕込み", back:true, fab:true, settings:false});
+  app.innerHTML="";
+
+  const es=await entriesOf(b.id);
+  es.sort((x,y)=>view.sortDesc? y.at-x.at : x.at-y.at);
+
+  // ヘッダ
+  const head=el("div","bhead");
+  head.appendChild(el("h2",null,b.name||"名称未設定"));
+  head.appendChild(el("p","sub",`${b.kind||"麹"} ・ ${fmtDate(b.startAt)}に仕込み`));
+  const big=el("p","big");
+  if(b.done){ big.innerHTML=`できあがり <small>おつかれさまでした</small>`; }
+  else { big.innerHTML=`${fmtElapsed(b.startAt,Date.now())} <small>経過</small>`; }
+  head.appendChild(big);
+  if(b.note){ const n=el("p","sub",b.note); n.style.marginTop="8px"; n.style.whiteSpace="pre-wrap"; head.appendChild(n); }
+  const acts=el("div","acts");
+  const exp=el("button","btn sm","🖼️ 記録を画像で保存"); exp.onclick=()=>exportBatch(b,es);
+  const doneBtn=el("button","btn sm ghost", b.done?"仕込み中に戻す":"できあがりにする");
+  doneBtn.onclick=async()=>{ b.done=!b.done; await put("batches",b); render(); };
+  const edit=el("button","btn sm ghost","✎ 編集"); edit.onclick=()=>openBatchSheet(b);
+  acts.appendChild(exp); acts.appendChild(doneBtn); acts.appendChild(edit);
+  head.appendChild(acts);
+  app.appendChild(head);
+
+  // タイムライン見出し
+  const th=el("div","tl-head");
+  th.appendChild(el("h3",null,`観察記録 ${es.length}件`));
+  if(es.length>1){
+    const sb=el("button","sortbtn", view.sortDesc?"新しい順 ▾":"古い順 ▴");
+    sb.onclick=()=>{ view.sortDesc=!view.sortDesc; render(); };
+    th.appendChild(sb);
+  }
+  app.appendChild(th);
+
+  if(!es.length){
+    app.appendChild(emptyState("最初のようすを記録しましょう。","右下の「＋ 記録する」から写真とメモを残せます。"));
+    return;
+  }
+
+  for(const e of es) app.appendChild(entryCard(b,e));
+}
+
+function entryCard(b,e){
+  const c=el("div","entry");
+  const head=el("div","ehead");
+  head.appendChild(el("span","t",fmtDate(e.at)));
+  head.appendChild(el("span","el",fmtElapsed(b.startAt,e.at)));
+  head.appendChild(el("span","sp"));
+  const edit=el("button","edit","⋯"); edit.onclick=()=>openEntrySheet(b,e); head.appendChild(edit);
+  c.appendChild(head);
+  if(e.stages&&e.stages.length){
+    const st=el("div","stages");
+    e.stages.forEach(s=>st.appendChild(el("span","chip peach",s)));
+    c.appendChild(st);
+  }
+  if(e.photos&&e.photos.length){
+    const g=el("div","photos n"+Math.min(e.photos.length,4));
+    e.photos.forEach(p=>{ const im=el("img"); im.src=blobURL(p); im.loading="lazy"; g.appendChild(im); });
+    c.appendChild(g);
+  }
+  if(e.note){ c.appendChild(el("div","note",e.note)); }
+  return c;
+}
+
+function emptyState(title,msg){
+  const w=el("div","empty");
+  w.innerHTML=`<img class="char-img" src="${CHAR_IMG}" alt=""><div class="msg"><b>${title}</b><br>${msg}</div>`;
+  return w;
+}
+
+/* =========================================================================
+   仕込みシート（新規・編集）
+   ========================================================================= */
+function openBatchSheet(b){
+  const isNew=!b;
+  b=b||{id:uid(), name:"", kind:"米麹", startAt:Date.now(), note:"", done:false, createdAt:Date.now()};
+  const s=$("#sheet");
+  s.innerHTML=`
+    <div class="grip"></div>
+    <h3>${isNew?"新しく仕込む":"仕込みを編集"}</h3>
+    <div class="field"><label>名前</label><input type="text" id="f-name" placeholder="例：8月の米麹" value="${escapeHtml(b.name)}"></div>
+    <div class="field"><label>種類</label><select id="f-kind">${KINDS.map(k=>`<option ${k===b.kind?"selected":""}>${k}</option>`).join("")}</select></div>
+    <div class="field"><label>仕込んだ日時</label><input type="datetime-local" id="f-start" value="${localDatetimeValue(b.startAt)}"></div>
+    <div class="field"><label>メモ（原料・水加減など・任意）</label><textarea id="f-note" placeholder="例：うるち米300g・一晩浸水">${escapeHtml(b.note||"")}</textarea></div>
+    <div class="foot">
+      ${isNew?"":'<button class="btn danger sm" id="b-del">削除</button>'}
+      <button class="btn ghost" id="b-cancel">キャンセル</button>
+      <button class="btn" id="b-save">${isNew?"作成":"保存"}</button>
+    </div>`;
+  openMask();
+  $("#b-cancel").onclick=closeMask;
+  $("#b-save").onclick=async()=>{
+    b.name=$("#f-name").value.trim();
+    b.kind=$("#f-kind").value;
+    const t=$("#f-start").value; b.startAt=t?new Date(t).getTime():Date.now();
+    b.note=$("#f-note").value.trim();
+    await put("batches",b);
+    closeMask();
+    if(isNew){ view={name:"batch",batchId:b.id,sortDesc:true}; toast("仕込みを作成しました"); }
+    else toast("保存しました");
+    render();
+  };
+  if(!isNew) $("#b-del").onclick=async()=>{
+    if(!confirm("この仕込みと、ぶら下がる観察記録・写真をすべて削除します。よろしいですか？")) return;
+    const es=await entriesOf(b.id);
+    for(const e of es) await del("entries",e.id);
+    await del("batches",b.id);
+    closeMask(); view={name:"home"}; toast("削除しました"); render();
+  };
+}
+
+/* =========================================================================
+   観察記録シート（新規・編集）
+   ========================================================================= */
+let draftPhotos=[];   // {blob, url}
+function openEntrySheet(b,e){
+  const isNew=!e;
+  e=e||{id:uid(), batchId:b.id, at:Date.now(), stages:[], note:"", photos:[], createdAt:Date.now()};
+  draftPhotos=(e.photos||[]).map(blob=>({blob, url:URL.createObjectURL(blob)}));
+  const s=$("#sheet");
+  s.innerHTML=`
+    <div class="grip"></div>
+    <h3>${isNew?"ようすを記録":"記録を編集"}</h3>
+    <div class="field">
+      <label>写真</label>
+      <div class="photopick" id="photopick"></div>
+      <input type="file" id="photoInput" accept="image/*" multiple class="hidden">
+    </div>
+    <div class="field">
+      <label>ステージ（複数えらべます・任意）</label>
+      <div class="stagepick" id="stagepick">${STAGES.map(st=>`<button data-s="${st}" class="${(e.stages||[]).includes(st)?"on":""}">${st}</button>`).join("")}</div>
+    </div>
+    <div class="field"><label>日時</label><input type="datetime-local" id="e-at" value="${localDatetimeValue(e.at)}"></div>
+    <div class="field"><label>ひとこと（見た目・におい・気づき・任意）</label><textarea id="e-note" placeholder="例：うっすら白い菌糸。栗のような甘い香り。">${escapeHtml(e.note||"")}</textarea></div>
+    <div class="foot">
+      ${isNew?"":'<button class="btn danger sm" id="e-del">削除</button>'}
+      <button class="btn ghost" id="e-cancel">キャンセル</button>
+      <button class="btn" id="e-save">${isNew?"記録する":"保存"}</button>
+    </div>`;
+  openMask();
+  renderPhotoPick();
+  $("#photoInput").onchange=async ev=>{
+    const files=[...ev.target.files]; ev.target.value="";
+    for(const f of files){
+      try{ const blob=await resizePhoto(f); draftPhotos.push({blob, url:URL.createObjectURL(blob)}); }
+      catch(err){ toast("写真を読めませんでした"); }
+    }
+    renderPhotoPick();
+  };
+  $("#stagepick").onclick=ev=>{
+    const btn=ev.target.closest("button[data-s]"); if(!btn) return;
+    btn.classList.toggle("on");
+  };
+  $("#e-cancel").onclick=()=>{ draftPhotos.forEach(p=>URL.revokeObjectURL(p.url)); closeMask(); };
+  $("#e-save").onclick=async()=>{
+    e.at=new Date($("#e-at").value||Date.now()).getTime();
+    e.note=$("#e-note").value.trim();
+    e.stages=[...$("#stagepick").querySelectorAll("button.on")].map(x=>x.dataset.s);
+    e.photos=draftPhotos.map(p=>p.blob);
+    await put("entries",e);
+    draftPhotos.forEach(p=>URL.revokeObjectURL(p.url)); draftPhotos=[];
+    closeMask(); toast(isNew?"記録しました":"保存しました"); render();
+  };
+  if(!isNew) $("#e-del").onclick=async()=>{
+    if(!confirm("この観察記録を削除します。よろしいですか？")) return;
+    await del("entries",e.id);
+    draftPhotos.forEach(p=>URL.revokeObjectURL(p.url)); draftPhotos=[];
+    closeMask(); toast("削除しました"); render();
+  };
+}
+function renderPhotoPick(){
+  const box=$("#photopick"); box.innerHTML="";
+  draftPhotos.forEach((p,i)=>{
+    const t=el("div","thumb");
+    t.innerHTML=`<img src="${p.url}" alt=""><button class="x" data-i="${i}">✕</button>`;
+    t.querySelector(".x").onclick=()=>{ URL.revokeObjectURL(p.url); draftPhotos.splice(i,1); renderPhotoPick(); };
+    box.appendChild(t);
+  });
+  const add=el("button","add","＋"); add.onclick=()=>$("#photoInput").click();
+  box.appendChild(add);
+}
+
+/* =========================================================================
+   記録を1枚の画像に書き出し
+   ========================================================================= */
+async function exportBatch(b,es){
+  toast("画像を作成中…");
+  const list=[...es].sort((x,y)=>x.at-y.at);
+  const W=1080, pad=48, gap=24, cols=2;
+  const cardW=(W-pad*2-gap)/cols;
+  // 各記録：写真1枚（正方トリミング）＋テキスト2行
+  const cell=cardW, textH=96;
+  const rows=Math.ceil(list.length/cols);
+  const headH=300;
+  const H=headH + rows*(cell+textH+gap) + pad;
+  const cv=document.createElement("canvas"); cv.width=W; cv.height=Math.max(H,600);
+  const ctx=cv.getContext("2d");
+  // 背景
+  ctx.fillStyle="#f4efe4"; ctx.fillRect(0,0,W,cv.height);
+  ctx.fillStyle="#004C64"; ctx.fillRect(0,0,W,12);
+  // ヘッダ
+  ctx.fillStyle="#2c2a24"; ctx.textBaseline="top";
+  ctx.font="800 52px -apple-system,'Hiragino Kaku Gothic ProN',sans-serif";
+  ctx.fillText(b.name||"ポケット麹", pad, 56);
+  ctx.fillStyle="#7a7367"; ctx.font="600 30px -apple-system,'Hiragino Kaku Gothic ProN',sans-serif";
+  ctx.fillText(`${b.kind||"麹"} ・ ${fmtDate(b.startAt)}仕込み ・ 全${list.length}記録`, pad, 128);
+  // コージー君
+  const logo=new Image(); logo.src=CHAR_IMG;
+  await new Promise(r=>{ logo.onload=r; logo.onerror=r; });
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(logo, W-pad-120, 48, 120, 120);
+  ctx.imageSmoothingEnabled=true;
+  ctx.fillStyle="#00857a"; ctx.font="700 26px -apple-system,sans-serif";
+  ctx.fillText("ポケット麹 観察ノート", pad, 180);
+  ctx.strokeStyle="#e6dfce"; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(pad,240); ctx.lineTo(W-pad,240); ctx.stroke();
+
+  // 各記録
+  for(let i=0;i<list.length;i++){
+    const e=list[i];
+    const cx=pad + (i%cols)*(cardW+gap);
+    const cy=headH + Math.floor(i/cols)*(cell+textH+gap);
+    // 写真 or プレースホルダ
+    roundRect(ctx,cx,cy,cardW,cell,18);
+    ctx.save(); ctx.clip();
+    if(e.photos&&e.photos[0]){
+      const bmp=await blobToImg(e.photos[0]);
+      const s=Math.max(cardW/bmp.width, cell/bmp.height);
+      const dw=bmp.width*s, dh=bmp.height*s;
+      ctx.drawImage(bmp, cx+(cardW-dw)/2, cy+(cell-dh)/2, dw, dh);
+    } else {
+      ctx.fillStyle="#e9e2d2"; ctx.fillRect(cx,cy,cardW,cell);
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(logo, cx+cardW/2-60, cy+cell/2-60, 120, 120);
+      ctx.imageSmoothingEnabled=true;
+    }
+    ctx.restore();
+    // テキスト
+    ctx.fillStyle="#00857a"; ctx.font="800 28px -apple-system,sans-serif"; ctx.textBaseline="top";
+    const tag=(e.stages&&e.stages[0])?e.stages[0]+" ・ ":"";
+    ctx.fillText(tag+fmtElapsed(b.startAt,e.at), cx, cy+cell+12);
+    ctx.fillStyle="#2c2a24"; ctx.font="500 26px -apple-system,sans-serif";
+    const note=e.note||fmtDate(e.at);
+    ctx.fillText(clip(ctx,note,cardW), cx, cy+cell+50);
+  }
+
+  cv.toBlob(async blob=>{
+    const file=new File([blob], `${(b.name||"pocketkoji").replace(/\s/g,"_")}.png`, {type:"image/png"});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      try{ await navigator.share({files:[file], title:b.name||"ポケット麹 観察ノート"}); toast("共有しました"); return; }
+      catch(err){ if(err&&err.name==="AbortError") return; }
+    }
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=file.name; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    toast("画像を保存しました");
+  },"image/png");
+}
+function roundRect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function blobToImg(blob){ return new Promise((res,rej)=>{ const im=new Image(), u=URL.createObjectURL(blob); im.onload=()=>{URL.revokeObjectURL(u); res(im);}; im.onerror=()=>{URL.revokeObjectURL(u); rej();}; im.src=u; }); }
+function clip(ctx,text,maxW){ let t=text.replace(/\n/g," "); if(ctx.measureText(t).width<=maxW) return t; while(t.length&&ctx.measureText(t+"…").width>maxW) t=t.slice(0,-1); return t+"…"; }
+
+/* =========================================================================
+   設定
+   ========================================================================= */
+async function renderSettings(app){
+  setTopbar({title:"設定", back:true, fab:false, settings:false});
+  app.innerHTML="";
+  const theme=localStorage.getItem("pk_theme")||"auto";
+
+  const g1=el("div","setgrp");
+  const themeRow=el("div","setrow");
+  themeRow.innerHTML=`<span class="e">🌙</span><span class="sp">見た目<small>アプリの明るさ</small></span>`;
+  const seg=el("div","seg");
+  [["auto","自動"],["light","明"],["dark","暗"]].forEach(([v,t])=>{
+    const btn=el("button",v===theme?"on":"",t);
+    btn.onclick=()=>{ setTheme(v); renderSettings(app); };
+    seg.appendChild(btn);
+  });
+  themeRow.appendChild(seg); g1.appendChild(themeRow);
+  app.appendChild(g1);
+
+  const g2=el("div","setgrp");
+  const expRow=el("button","setrow");
+  expRow.innerHTML=`<span class="e">📤</span><span class="sp">バックアップを書き出す<small>記録と写真をファイルに保存</small></span><span style="color:var(--sub)">›</span>`;
+  expRow.onclick=exportBackup;
+  const impRow=el("button","setrow");
+  impRow.innerHTML=`<span class="e">📥</span><span class="sp">バックアップから復元<small>別の端末や再インストール後に</small></span><span style="color:var(--sub)">›</span>`;
+  impRow.onclick=()=>$("#backupInput").click();
+  g2.appendChild(expRow); g2.appendChild(impRow);
+  app.appendChild(g2);
+
+  // 保存容量
+  if(navigator.storage&&navigator.storage.estimate){
+    const est=await navigator.storage.estimate();
+    const used=(est.usage/1048576).toFixed(1);
+    const box=el("div","setgrp");
+    const r=el("div","setrow");
+    r.innerHTML=`<span class="e">💾</span><span class="sp">この端末で使用中<small>写真ぶんを含む</small></span><b>${used} MB</b>`;
+    box.appendChild(r); app.appendChild(box);
+  }
+
+  const g3=el("div","setgrp");
+  const introRow=el("button","setrow");
+  introRow.innerHTML=`<span class="e">👋</span><span class="sp">はじめの画面をもう一度</span><span style="color:var(--sub)">›</span>`;
+  introRow.onclick=()=>showIntro(true);
+  const igRow=el("button","setrow");
+  igRow.innerHTML=`<span class="e">✉️</span><span class="sp">作者・感想を送る<small>なかじ｜麹の学校</small></span><span style="color:var(--sub)">›</span>`;
+  igRow.onclick=()=>window.open("https://www.instagram.com/nakaji_minami/","_blank");
+  g3.appendChild(introRow); g3.appendChild(igRow);
+  app.appendChild(g3);
+
+  app.appendChild(Object.assign(el("p","note-s","記録・写真はすべてこの端末の中だけに保存されます。サーバーには送られません。ブラウザのデータを消すと失われるので、大切な記録はときどきバックアップを書き出してください。"),{}));
+  app.appendChild(Object.assign(el("p","note-s","ポケット麹 観察ノート — テスト版"),{style:"margin-top:6px"}));
+}
+
+/* ----- バックアップ（写真はbase64で1ファイルに） ----- */
+async function exportBackup(){
+  toast("書き出し中…");
+  const batches=await getAll("batches");
+  const entries=await getAll("entries");
+  const enc=async e=>({...e, photos:await Promise.all((e.photos||[]).map(blobToDataURL))});
+  const data={ app:"pocket_koji", version:1, exportedAt:Date.now(),
+    batches, entries:await Promise.all(entries.map(enc)) };
+  const blob=new Blob([JSON.stringify(data)],{type:"application/json"});
+  const d=new Date();
+  const name=`pocketkoji_backup_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}.json`;
+  const file=new File([blob],name,{type:"application/json"});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file], title:"ポケット麹 バックアップ"}); return; }catch(err){ if(err&&err.name==="AbortError") return; }
+  }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  toast("バックアップを保存しました");
+}
+async function importBackup(file){
+  try{
+    const data=JSON.parse(await file.text());
+    if(data.app!=="pocket_koji") throw new Error("形式が違います");
+    if(!confirm("バックアップを読み込みます。同じ仕込みは上書きされます。よろしいですか？")) return;
+    for(const b of (data.batches||[])) await put("batches",b);
+    for(const e of (data.entries||[])){
+      e.photos=(e.photos||[]).map(dataURLtoBlob);
+      await put("entries",e);
+    }
+    toast("復元しました"); view={name:"home"}; render();
+  }catch(err){ alert("復元できませんでした: "+err.message); }
+}
+function blobToDataURL(blob){ return new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(blob); }); }
+function dataURLtoBlob(u){ const [h,b]=u.split(","); const mime=(h.match(/:(.*?);/)||[])[1]||"image/jpeg"; const bin=atob(b); const arr=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i); return new Blob([arr],{type:mime}); }
+
+/* =========================================================================
+   共通UI
+   ========================================================================= */
+function setTopbar({title,back,fab,settings}){
+  $("#title").textContent=title;
+  $("#backBtn").classList.toggle("hidden",!back);
+  $("#topLogo").classList.toggle("hidden",back);
+  $("#fab").classList.toggle("hidden",!fab);
+  $("#settingsBtn").classList.toggle("hidden",!settings);
+}
+function openMask(){ $("#mask").classList.add("on"); document.body.style.overflow="hidden"; }
+function closeMask(){ $("#mask").classList.remove("on"); document.body.style.overflow=""; }
+function escapeHtml(s){ return (s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+function setTheme(v){
+  localStorage.setItem("pk_theme",v);
+  if(v==="auto") delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme=v;
+  const meta=document.querySelector('meta[name=theme-color]');
+  if(meta) meta.content=kojiIsDark()?"#171b1d":"#004C64";
+  refreshChar();
+}
+
+/* ----- はじめの画面 ----- */
+function showIntro(force){
+  if(!force && localStorage.getItem("pk_intro_done")) return;
+  $("#intro").classList.add("on");
+}
+$("#introStart").onclick=()=>{ localStorage.setItem("pk_intro_done","1"); $("#intro").classList.remove("on"); };
+
+/* ----- イベント ----- */
+$("#backBtn").onclick=()=>{ if(view.name==="settings"){ view={name:"home"}; } else { view={name:"home"}; } render(); };
+$("#settingsBtn").onclick=()=>{ view={name:"settings"}; render(); };
+$("#fab").onclick=async()=>{ const b=await getOne("batches",view.batchId); if(b) openEntrySheet(b); };
+$("#mask").onclick=e=>{ if(e.target.id==="mask"){ /* 背景タップでは閉じない（誤操作防止） */ } };
+
+// backup input（動的に置く）
+const bi=document.createElement("input"); bi.type="file"; bi.accept="application/json,.json"; bi.id="backupInput"; bi.className="hidden";
+bi.onchange=e=>{ const f=e.target.files[0]; if(f) importBackup(f); e.target.value=""; };
+document.body.appendChild(bi);
+
+// システムのライト/ダーク変化に追従
+if(window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{ if((localStorage.getItem("pk_theme")||"auto")==="auto"){ setTheme("auto"); render(); } });
+
+/* ----- 起動 ----- */
+(async function boot(){
+  setTheme(localStorage.getItem("pk_theme")||"auto");
+  refreshChar();
+  try{ await openDB(); }
+  catch(err){ $("#app").innerHTML=`<div class="empty"><div class="msg">データベースを開けませんでした。<br>プライベートブラウズを解除してお試しください。</div></div>`; return; }
+  showIntro(false);
+  await render();
+  if("serviceWorker" in navigator){ try{ await navigator.serviceWorker.register("./sw.js"); }catch(e){} }
+})();
+</script>
+</body>
+</html>
